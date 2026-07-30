@@ -5,6 +5,9 @@ import dotenv from 'dotenv';
 import connectDB from './src/config/db.js';
 
 import authRoutes from './src/routes/authRoutes.js';
+import projectRoutes from './src/routes/projectRoutes.js';
+import taskRoutes from './src/routes/taskRoutes.js';
+import commentRoutes from './src/routes/commentRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -25,6 +28,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use('/auth', authRoutes);
+app.use('/projects', projectRoutes);
+app.use('/projects/:projectId/tasks', taskRoutes);
+app.use('/projects/:projectId/tasks/:taskId/comments', commentRoutes);
 
 // Basic Health Check Route
 app.get('/health', (req, res) => {
