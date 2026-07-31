@@ -1,28 +1,18 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { useAuth } from '../../auth/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../auth/hooks/useAuth';
 
-function Navbar() {
+function AppNavbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const today = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   });
 
   const username = user?.username || 'user';
   const email = user?.email || '';
-
-  const initials = username
-    .split('_')
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+  const initials = username.split('_').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
 
   const handleLogout = async () => {
     await logout();
@@ -36,15 +26,12 @@ function Navbar() {
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className="h-16 flex items-center justify-between px-6 bg-white border-b border-gray-100 shadow-sm flex-shrink-0 z-10"
     >
-      {/* Left: App Title / Branding */}
       <div className="flex flex-col justify-center">
         <h1 className="text-base font-bold text-gray-800 leading-none">Project Management</h1>
         <p className="text-xs text-gray-400 mt-0.5">{today}</p>
       </div>
 
-      {/* Right: User menu */}
       <div className="flex items-center gap-3">
-        {/* Notifications */}
         <motion.button
           whileTap={{ scale: 0.92 }}
           className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-gray-50
@@ -61,7 +48,6 @@ function Navbar() {
 
         <div className="w-px h-6 bg-gray-200" />
 
-        {/* User Info */}
         <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-xl">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-brand to-blue-brand
             flex items-center justify-center text-white text-xs font-bold shadow-md shadow-purple-brand/30 flex-shrink-0">
@@ -75,7 +61,6 @@ function Navbar() {
 
         <div className="w-px h-6 bg-gray-200" />
 
-        {/* Logout Button */}
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={handleLogout}
@@ -94,4 +79,4 @@ function Navbar() {
   );
 }
 
-export default Navbar;
+export default AppNavbar;

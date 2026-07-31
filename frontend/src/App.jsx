@@ -1,9 +1,9 @@
-import React from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import ProjectsLayout from './features/projects/components/ProjectsLayout';
+import AppLayout from './features/projects/layout/AppLayout';
 import ProjectsPage from './pages/ProjectsPage';
+import ProjectDetailPage from './pages/ProjectDetailPage';
 import { AuthProvider } from './features/auth/hooks/useAuth';
 
 function App() {
@@ -15,8 +15,9 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
 
           {/* Project routes */}
-          <Route path="/projects" element={<ProjectsLayout />}>
+          <Route path="/projects" element={<AppLayout />}>
             <Route index element={<ProjectsPage />} />
+            <Route path=":projectId" element={<ProjectDetailPage />} />
           </Route>
 
           {/* Default route redirects to login */}

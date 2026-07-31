@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import api, { setAccessToken, getAccessToken } from '../../../services/api.js';
+import { createContext, useContext, useState, useEffect } from 'react';
+import api, { setAccessToken } from '../../../services/api.js';
 
 const AuthContext = createContext(null);
 
@@ -7,7 +7,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Auto check auth on mount (silent refresh to check if session exists)
   useEffect(() => {
     const initAuth = async () => {
       try {
@@ -16,7 +15,6 @@ export function AuthProvider({ children }) {
         setAccessToken(accessToken);
         setUser(userData);
       } catch (err) {
-        // No active session or expired
         setAccessToken('');
         setUser(null);
       } finally {
@@ -26,7 +24,6 @@ export function AuthProvider({ children }) {
 
     initAuth();
 
-    // Listen to global auth expiration events from interceptor
     const handleAuthExpired = () => {
       setUser(null);
     };

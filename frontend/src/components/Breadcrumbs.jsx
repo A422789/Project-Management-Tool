@@ -1,8 +1,8 @@
-import React from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link, useParams } from 'react-router-dom';
 
 function Breadcrumbs() {
   const location = useLocation();
+  const { projectId } = useParams();
   const pathnames = location.pathname.split('/').filter((x) => x);
 
   return (
@@ -14,17 +14,20 @@ function Breadcrumbs() {
         const routeTo = `/${pathnames.slice(0, index + 1).join('/')}`;
         const isLast = index === pathnames.length - 1;
 
+        // If pathname matches the projectId, show the text instead of the ID
+        const displayLabel = name === projectId ? 'project details' : name;
+
         return (
-          <React.Fragment key={name}>
+          <span key={name} className="flex items-center space-x-1">
             <span className="text-gray-300">/</span>
             {isLast ? (
-              <span className="text-gray-600 font-semibold">{name}</span>
+              <span className="text-gray-600 font-semibold">{displayLabel}</span>
             ) : (
               <Link to={routeTo} className="hover:text-purple-brand transition-colors duration-200">
-                {name}
+                {displayLabel}
               </Link>
             )}
-          </React.Fragment>
+          </span>
         );
       })}
     </nav>
