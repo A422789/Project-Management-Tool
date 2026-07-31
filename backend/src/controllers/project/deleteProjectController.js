@@ -1,6 +1,6 @@
 import { deleteProjectService } from '../../services/project/deleteProjectService.js';
 
-export const deleteProject = async (req, res) => {
+export const deleteProject = async (req, res, next) => {
   try {
     await deleteProjectService(req.params.id, req.userId);
 
@@ -9,9 +9,6 @@ export const deleteProject = async (req, res) => {
       message: 'Project deleted successfully'
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

@@ -5,6 +5,8 @@ import { getProjects } from '../controllers/project/getProjectsController.js';
 import { getProjectById } from '../controllers/project/getProjectByIdController.js';
 import { updateProject } from '../controllers/project/updateProjectController.js';
 import { deleteProject } from '../controllers/project/deleteProjectController.js';
+import { validateRequest } from '../middlewares/validationMiddleware.js';
+import { projectSchema, projectUpdateSchema } from '../utils/validationSchemas.js';
 
 const router = Router();
 
@@ -12,7 +14,7 @@ const router = Router();
 router.use(protect);
 
 // POST   /projects        - Create a new project
-router.post('/', createProject);
+router.post('/', validateRequest(projectSchema), createProject);
 
 // GET    /projects        - Get all projects (owned or member of)
 router.get('/', getProjects);
@@ -21,7 +23,7 @@ router.get('/', getProjects);
 router.get('/:id', getProjectById);
 
 // PUT    /projects/:id    - Update a project (owner only)
-router.put('/:id', updateProject);
+router.put('/:id', validateRequest(projectUpdateSchema), updateProject);
 
 // DELETE /projects/:id    - Delete a project (owner only)
 router.delete('/:id', deleteProject);

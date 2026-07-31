@@ -1,6 +1,8 @@
 import Session from '../../models/Session.js';
 import User from '../../models/User.js';
 import { verifyRefreshToken, generateAccessToken } from '../../utils/jwt.js';
+import { BadRequestError, AuthenticationError } from '../../utils/customErrors.js';
+import logger from '../../utils/logger.js';
 
 /**
  * Verifies the refresh token and issues a new access token if valid.
@@ -8,9 +10,7 @@ import { verifyRefreshToken, generateAccessToken } from '../../utils/jwt.js';
  */
 export const refreshUserSession = async (refreshToken) => {
   if (!refreshToken) {
-    const error = new Error('No refresh token provided');
-    error.statusCode = 401;
-    throw error;
+    throw new BadRequestError('No refresh token provided');
   }
 
   // 1. Verify token signature and expiration (Refresh Secret Key)
@@ -18,29 +18,25 @@ export const refreshUserSession = async (refreshToken) => {
   try {
     decoded = verifyRefreshToken(refreshToken);
   } catch (jwtError) {
-    const error = new Error('Invalid or expired refresh token');
-    error.statusCode = 401;
-    throw error;
+    throw new AuthenticationError('Invalid or expired refresh token');
   }
 
   // 2. Check if session exists in the database
   const session = await Session.findOne({ refreshToken });
   if (!session) {
-    const error = new Error('Session not found/expired');
-    error.statusCode = 401;
-    throw error;
+    throw new AuthenticationError('Session not found/expired');
   }
 
   // 3. Verify that the user still exists in the database
   const user = await User.findById(session.userId);
   if (!user) {
-    const error = new Error('User not found');
-    error.statusCode = 401;
-    throw error;
+    throw new AuthenticationError('User not found');
   }
 
   // 4. Generate new Access Token
   const newAccessToken = generateAccessToken(user._id);
+
+  logger.info(`Access token refreshed for user: ${user.username} (${user._id})`);
 
   return {
     accessToken: newAccessToken,

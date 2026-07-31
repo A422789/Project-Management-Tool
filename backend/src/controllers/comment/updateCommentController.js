@@ -1,14 +1,17 @@
 import { updateCommentService } from '../../services/comment/updateCommentService.js';
+import { BadRequestError } from '../../utils/customErrors.js';
 
-export const updateComment = async (req, res) => {
+export const updateComment = async (req, res, next) => {
   try {
     const { text } = req.body;
 
     if (!text) {
-      return res.status(400).json({ success: false, message: 'Comment text is required' });
+      throw new BadRequestError('Comment text is required');
     }
 
     const comment = await updateCommentService(req.params.taskId, req.params.commentId, req.userId, text);
+
+    req.io.to(`task-${req.params.taskId}`).emit('commentUpdated', comment);
 
     res.status(200).json({
       success: true,
@@ -16,9 +19,6 @@ export const updateComment = async (req, res) => {
       data: comment
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

@@ -1,12 +1,13 @@
 import { registerUser } from '../../services/auth/registerService.js';
+import { BadRequestError } from '../../utils/customErrors.js';
 
-export const register = async (req, res) => {
+export const register = async (req, res, next) => {
   try {
     const { username, email, password } = req.body;
 
     // Simple validation
     if (!username || !email || !password) {
-      return res.status(400).json({ message: 'All fields are required' });
+      throw new BadRequestError('All fields are required');
     }
 
     const user = await registerUser({ username, email, password });
@@ -17,9 +18,6 @@ export const register = async (req, res) => {
       user
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

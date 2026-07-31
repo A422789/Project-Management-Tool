@@ -1,6 +1,6 @@
 import { refreshUserSession } from '../../services/auth/refreshService.js';
 
-export const refresh = async (req, res) => {
+export const refresh = async (req, res, next) => {
   try {
     const refreshToken = req.cookies.refreshToken;
 
@@ -13,9 +13,6 @@ export const refresh = async (req, res) => {
       accessToken
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

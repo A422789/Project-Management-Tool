@@ -5,7 +5,7 @@ import { getUsers } from '../../services/auth/userService.js';
  * Returns all users except the currently logged-in user.
  * Protected route - requires valid JWT.
  */
-export const getAllUsers = async (req, res) => {
+export const getAllUsers = async (req, res, next) => {
   try {
     const users = await getUsers(req.userId);
 
@@ -15,10 +15,6 @@ export const getAllUsers = async (req, res) => {
       data: users
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Failed to fetch users',
-      error: error.message
-    });
+    next(error);
   }
 };

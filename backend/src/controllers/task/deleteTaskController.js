@@ -1,6 +1,6 @@
 import { deleteTaskService } from '../../services/task/deleteTaskService.js';
 
-export const deleteTask = async (req, res) => {
+export const deleteTask = async (req, res, next) => {
   try {
     await deleteTaskService(req.params.projectId, req.params.taskId, req.userId);
 
@@ -9,9 +9,6 @@ export const deleteTask = async (req, res) => {
       message: 'Task deleted successfully'
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

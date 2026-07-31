@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import User from '../../models/User.js';
 import Session from '../../models/Session.js';
 import { generateAccessToken, generateRefreshToken } from '../../utils/jwt.js';
+import { AuthenticationError } from '../../utils/customErrors.js';
 
 /**
  * Logins a user by validating credentials, saving a session, and returning tokens.
@@ -13,17 +14,13 @@ export const loginUser = async ({ email, password }) => {
   // Find user by email
   const user = await User.findOne({ email: email.toLowerCase() });
   if (!user) {
-    const error = new Error('Invalid email or password');
-    error.statusCode = 401;
-    throw error;
+    throw new AuthenticationError('Invalid email or password');
   }
 
   // Compare passwords
   const isMatch = await bcrypt.compare(password, user.password);
   if (!isMatch) {
-    const error = new Error('Invalid email or password');
-    error.statusCode = 401;
-    throw error;
+    throw new AuthenticationError('Invalid email or password');
   }
 
   // Generate tokens
@@ -40,6 +37,8 @@ export const loginUser = async ({ email, password }) => {
     refreshToken,
     expiresAt
   });
+
+  logger.info(`User login successful: ${user.email} (${user._id})`);
 
   return {
     user: {

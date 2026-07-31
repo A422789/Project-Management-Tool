@@ -1,6 +1,6 @@
 import { getCommentsService } from '../../services/comment/getCommentsService.js';
 
-export const getComments = async (req, res) => {
+export const getComments = async (req, res, next) => {
   try {
     const comments = await getCommentsService(req.params.projectId, req.params.taskId, req.userId);
 
@@ -10,9 +10,6 @@ export const getComments = async (req, res) => {
       data: comments
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

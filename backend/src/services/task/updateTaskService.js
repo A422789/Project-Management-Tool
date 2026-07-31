@@ -1,23 +1,27 @@
 import Task from '../../models/Task.js';
 import Project from '../../models/Project.js';
+import { createNotification } from '../notification/createNotificationService.js';
+import { NotFoundError, ForbiddenError, BadRequestError } from '../../utils/customErrors.js';
+import logger from '../../utils/logger.js';
 
-export const updateTaskService = async (projectId, taskId, userId, { title, description, assignedTo }) => {
-  // Only the owner can update tasks
-  const project = await Project.findOne({ _id: projectId, owner: userId });
+export const updateTaskService = async (projectId, taskId, userId, { title, description, assignedTo }, req) => {
+  const project = await Project.findById(projectId);
 
   if (!project) {
-    const error = new Error('Project not found or you are not the owner');
-    error.statusCode = 403;
-    throw error;
+    throw new NotFoundError('Project not found');
+  }
+
+  if (project.owner.toString() !== userId.toString()) {
+    throw new ForbiddenError('You are not the owner of this project');
   }
 
   const task = await Task.findOne({ _id: taskId, project: projectId });
 
   if (!task) {
-    const error = new Error('Task not found');
-    error.statusCode = 404;
-    throw error;
+    throw new NotFoundError('Task not found');
   }
+
+  const previousAssignee = task.assignedTo;
 
   if (title !== undefined) task.title = title;
   if (description !== undefined) task.description = description;
@@ -26,15 +30,31 @@ export const updateTaskService = async (projectId, taskId, userId, { title, desc
       const isOwner = project.owner.toString() === assignedTo.toString();
       const isMember = project.members.some((memberId) => memberId.toString() === assignedTo.toString());
       if (!isOwner && !isMember) {
-        const error = new Error('Assigned user must be a member or the owner of the project');
-        error.statusCode = 400;
-        throw error;
+        throw new BadRequestError('Assigned user must be a member or the owner of the project');
       }
     }
-    task.assignedTo = assignedTo;
+    task.assignedTo = assignedTo || null;
   }
 
   await task.save();
+
+  logger.info(`Task updated: "${task.title}" (${task._id}) in Project (${projectId}) by User (${userId})`);
+
+  // Trigger notification if assignedTo changed and is not null/empty
+  if (
+    assignedTo !== undefined &&
+    assignedTo &&
+    (!previousAssignee || previousAssignee.toString() !== assignedTo.toString())
+  ) {
+    await createNotification(req, {
+      recipient: assignedTo,
+      sender: userId,
+      type: 'task_assigned',
+      project: projectId,
+      task: task._id,
+      text: `assigned you to the task: "${task.title}"`
+    });
+  }
 
   return task.populate('assignedTo', 'username email');
 };

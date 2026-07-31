@@ -1,5 +1,7 @@
 import bcrypt from 'bcryptjs';
 import User from '../../models/User.js';
+import { BadRequestError } from '../../utils/customErrors.js';
+import logger from '../../utils/logger.js';
 
 /**
  * Registers a new user
@@ -14,17 +16,13 @@ export const registerUser = async (userData) => {
   // Check if username already exists
   const existingUsername = await User.findOne({ username });
   if (existingUsername) {
-    const error = new Error('Username is already taken');
-    error.statusCode = 400;
-    throw error;
+    throw new BadRequestError('Username is already taken');
   }
 
   // Check if email already exists
   const existingEmail = await User.findOne({ email });
   if (existingEmail) {
-    const error = new Error('Email is already registered');
-    error.statusCode = 400;
-    throw error;
+    throw new BadRequestError('Email is already registered');
   }
 
   // Hash the password
@@ -38,6 +36,8 @@ export const registerUser = async (userData) => {
     email,
     password: hashedPassword
   });
+
+  logger.info(`User registration successful: ${newUser.username} (${newUser.email})`);
 
   // Return created user without password
   return {

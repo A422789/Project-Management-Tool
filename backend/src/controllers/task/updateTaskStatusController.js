@@ -1,14 +1,15 @@
 import { updateTaskStatusService } from '../../services/task/updateTaskStatusService.js';
+import { BadRequestError } from '../../utils/customErrors.js';
 
-export const updateTaskStatus = async (req, res) => {
+export const updateTaskStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
 
     if (!status) {
-      return res.status(400).json({ success: false, message: 'Status is required' });
+      throw new BadRequestError('Status is required');
     }
 
-    const task = await updateTaskStatusService(req.params.projectId, req.params.taskId, req.userId, status);
+    const task = await updateTaskStatusService(req.params.projectId, req.params.taskId, req.userId, status, req);
 
     res.status(200).json({
       success: true,
@@ -16,9 +17,6 @@ export const updateTaskStatus = async (req, res) => {
       data: task
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

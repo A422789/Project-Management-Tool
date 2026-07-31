@@ -1,6 +1,8 @@
 import Comment from '../../models/Comment.js';
 import Project from '../../models/Project.js';
 import Task from '../../models/Task.js';
+import { NotFoundError, ForbiddenError } from '../../utils/customErrors.js';
+import logger from '../../utils/logger.js';
 
 export const getCommentsService = async (projectId, taskId, userId) => {
   // Verify project access
@@ -10,23 +12,21 @@ export const getCommentsService = async (projectId, taskId, userId) => {
   });
 
   if (!project) {
-    const error = new Error('Project not found or access denied');
-    error.statusCode = 403;
-    throw error;
+    throw new ForbiddenError('Project not found or access denied');
   }
 
   // Verify task belongs to the project
   const task = await Task.findOne({ _id: taskId, project: projectId });
 
   if (!task) {
-    const error = new Error('Task not found');
-    error.statusCode = 404;
-    throw error;
+    throw new NotFoundError('Task not found');
   }
 
   const comments = await Comment.find({ task: taskId })
     .populate('author', 'username email')
     .sort({ createdAt: 1 });
+
+  logger.info(`Comments list retrieved for Task: ${taskId} by User: ${userId}`);
 
   return comments;
 };

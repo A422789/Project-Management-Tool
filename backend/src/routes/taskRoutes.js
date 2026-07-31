@@ -6,6 +6,8 @@ import { createTask } from '../controllers/task/createTaskController.js';
 import { updateTask } from '../controllers/task/updateTaskController.js';
 import { deleteTask } from '../controllers/task/deleteTaskController.js';
 import { updateTaskStatus } from '../controllers/task/updateTaskStatusController.js';
+import { validateRequest } from '../middlewares/validationMiddleware.js';
+import { taskSchema, taskUpdateSchema } from '../utils/validationSchemas.js';
 
 // mergeParams: true allows access to :projectId from the parent route
 const router = Router({ mergeParams: true });
@@ -20,10 +22,10 @@ router.get('/', getTasks);
 router.get('/:taskId', getTaskById);
 
 // POST   /projects/:projectId/tasks             - Create a task (owner only)
-router.post('/', createTask);
+router.post('/', validateRequest(taskSchema), createTask);
 
 // PUT    /projects/:projectId/tasks/:taskId     - Update a task (owner only)
-router.put('/:taskId', updateTask);
+router.put('/:taskId', validateRequest(taskUpdateSchema), updateTask);
 
 // DELETE /projects/:projectId/tasks/:taskId     - Delete a task (owner only)
 router.delete('/:taskId', deleteTask);

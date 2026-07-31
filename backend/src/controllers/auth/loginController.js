@@ -1,11 +1,12 @@
 import { loginUser } from '../../services/auth/loginService.js';
+import { BadRequestError } from '../../utils/customErrors.js';
 
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required' });
+      throw new BadRequestError('Email and password are required');
     }
 
     const { user, accessToken, refreshToken } = await loginUser({ email, password });
@@ -27,9 +28,6 @@ export const login = async (req, res) => {
       accessToken
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

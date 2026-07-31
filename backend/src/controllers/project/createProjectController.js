@@ -1,11 +1,12 @@
 import { createProjectService } from '../../services/project/createProjectService.js';
+import { BadRequestError } from '../../utils/customErrors.js';
 
-export const createProject = async (req, res) => {
+export const createProject = async (req, res, next) => {
   try {
     const { title, description, members } = req.body;
 
     if (!title) {
-      return res.status(400).json({ success: false, message: 'Title is required' });
+      throw new BadRequestError('Title is required');
     }
 
     const project = await createProjectService(req.userId, { title, description, members });
@@ -16,9 +17,6 @@ export const createProject = async (req, res) => {
       data: project
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

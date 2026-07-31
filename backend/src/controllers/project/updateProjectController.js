@@ -1,6 +1,6 @@
 import { updateProjectService } from '../../services/project/updateProjectService.js';
 
-export const updateProject = async (req, res) => {
+export const updateProject = async (req, res, next) => {
   try {
     const { title, description, members } = req.body;
 
@@ -12,9 +12,6 @@ export const updateProject = async (req, res) => {
       data: project
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

@@ -1,6 +1,7 @@
 import Session from '../../models/Session.js';
 import TokenBlacklist from '../../models/TokenBlacklist.js';
 import jwt from 'jsonwebtoken';
+import logger from '../../utils/logger.js';
 
 /**
  * Removes the session from the database and blacklists the access token.
@@ -12,6 +13,8 @@ export const logoutUser = async (refreshToken, accessToken) => {
     // Delete the specific session matching the refresh token
     await Session.deleteOne({ refreshToken });
   }
+
+  logger.info(`Session cleared and user logged out.`);
 
   if (accessToken) {
     try {

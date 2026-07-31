@@ -1,14 +1,28 @@
 import { createTaskService } from '../../services/task/createTaskService.js';
+import { createNotification } from '../../services/notification/createNotificationService.js';
+import { BadRequestError } from '../../utils/customErrors.js';
 
-export const createTask = async (req, res) => {
+export const createTask = async (req, res, next) => {
   try {
     const { title, description, assignedTo } = req.body;
 
     if (!title) {
-      return res.status(400).json({ success: false, message: 'Title is required' });
+      throw new BadRequestError('Title is required');
     }
 
     const task = await createTaskService(req.params.projectId, req.userId, { title, description, assignedTo });
+
+    if (task.assignedTo) {
+      const recipientId = task.assignedTo._id || task.assignedTo;
+      await createNotification(req, {
+        recipient: recipientId,
+        sender: req.userId,
+        type: 'task_assigned',
+        project: req.params.projectId,
+        task: task._id,
+        text: `assigned you to the task: "${task.title}"`
+      });
+    }
 
     res.status(201).json({
       success: true,
@@ -16,9 +30,6 @@ export const createTask = async (req, res) => {
       data: task
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

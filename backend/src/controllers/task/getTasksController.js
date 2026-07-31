@@ -1,6 +1,6 @@
 import { getTasksService } from '../../services/task/getTasksService.js';
 
-export const getTasks = async (req, res) => {
+export const getTasks = async (req, res, next) => {
   try {
     const tasks = await getTasksService(req.params.projectId, req.userId);
 
@@ -10,9 +10,6 @@ export const getTasks = async (req, res) => {
       data: tasks
     });
   } catch (error) {
-    res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || 'Internal Server Error'
-    });
+    next(error);
   }
 };

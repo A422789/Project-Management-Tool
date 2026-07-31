@@ -1,4 +1,4 @@
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition, useRef } from 'react';
 import { useComments } from '../hooks/useComments';
 import { useAuth } from '../../auth/useAuth';
 
@@ -9,10 +9,15 @@ function ChatBox({ projectId, taskId, onClose }) {
   const [editId, setEditId] = useState(null);
   const [editText, setEditText] = useState('');
   const [isPending, startTransition] = useTransition();
+  const commentsEndRef = useRef(null);
 
   useEffect(() => {
     loadComments();
   }, [projectId, taskId]);
+
+  useEffect(() => {
+    commentsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [comments]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -139,6 +144,7 @@ function ChatBox({ projectId, taskId, onClose }) {
             );
           })
         )}
+        <div ref={commentsEndRef} />
       </div>
 
       {/* Input box form */}

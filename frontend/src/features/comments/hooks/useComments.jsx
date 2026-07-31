@@ -1,4 +1,4 @@
-import { useState, useTransition, useOptimistic } from 'react';
+import { useState, useTransition, useOptimistic, useEffect } from 'react';
 import {
   fetchComments,
   createComment,
@@ -6,6 +6,7 @@ import {
   updateComment,
 } from '../../../services/commentApi.js';
 import { useAuth } from '../../auth/useAuth.js';
+import { socket } from '../../../services/socket.js';
 
 export function useComments(projectId, taskId) {
   const { user } = useAuth();
@@ -13,6 +14,55 @@ export function useComments(projectId, taskId) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!taskId) return;
+
+    socket.emit('joinTask', taskId);
+
+    const handleCommentAdded = (newComment) => {
+      // If we are the author, we ignore the socket event because the REST API
+      // request will update (or has already updated) the state.
+      if (newComment.author?._id === user?._id) {
+        return;
+      }
+
+      setComments((prev) => {
+        if (prev.some((c) => c._id === newComment._id)) {
+          return prev;
+        }
+        return [...prev, newComment];
+      });
+    };
+
+    const handleCommentUpdated = (updatedComment) => {
+      // If we are the author, we ignore the socket event because the REST API
+      // request will update (or has already updated) the state.
+      const authorId = updatedComment.author?._id || updatedComment.author;
+      if (authorId === user?._id) {
+        return;
+      }
+
+      setComments((prev) =>
+        prev.map((c) => (c._id === updatedComment._id ? updatedComment : c))
+      );
+    };
+
+    const handleCommentDeleted = (deletedCommentId) => {
+      setComments((prev) => prev.filter((c) => c._id !== deletedCommentId));
+    };
+
+    socket.on('commentAdded', handleCommentAdded);
+    socket.on('commentUpdated', handleCommentUpdated);
+    socket.on('commentDeleted', handleCommentDeleted);
+
+    return () => {
+      socket.emit('leaveTask', taskId);
+      socket.off('commentAdded', handleCommentAdded);
+      socket.off('commentUpdated', handleCommentUpdated);
+      socket.off('commentDeleted', handleCommentDeleted);
+    };
+  }, [taskId, user]);
 
   const [optimisticComments, setOptimisticComments] = useOptimistic(
     comments,
@@ -58,7 +108,12 @@ export function useComments(projectId, taskId) {
       setOptimisticComments({ type: 'add', payload: optimisticVal });
       try {
         const res = await createComment(projectId, taskId, text);
-        setComments((prev) => [...prev, res.data.data]);
+        setComments((prev) => {
+          if (prev.some((c) => c._id === res.data.data._id)) {
+            return prev;
+          }
+          return [...prev, res.data.data];
+        });
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to submit comment');
         await loadComments();
