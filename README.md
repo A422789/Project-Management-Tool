@@ -2,10 +2,10 @@
 
 A premium, production-ready project management and real-time collaboration engine custom-designed for modern product development workflows. The platform features an interactive workspace, secure role-based access control (RBAC), and automated session safety gates.
 
-## 🚀 Live Services & Workflows
-* **💻 Interactive Frontend Workspace:** Powered by React + Vite (running on port `5173`)
-* **📡 Secure REST API Engine:** Powered by Express.js + MongoDB (running on port `5000`)
-* **🤖 Continuous Integration Suite:** Powered by GitHub Actions for parallel linting and test coverage.
+## 🚀 Live Production Links
+* 🛒 **Customer Storefront:** [https://project-management-tool-mocha.vercel.app](https://project-management-tool-mocha.vercel.app)
+* 📡 **Production API Backend (Railway):** [https://project-management-tool-production-6dab.up.railway.app](https://project-management-tool-production-6dab.up.railway.app)
+* 🤖 **Continuous Integration Suite:** Powered by GitHub Actions for parallel testing and deployment security validation.
 
 > [!NOTE]
 > This project is built as part of **CodeAlpha Training Task 2**. It addresses real-world enterprise constraints by combining strict data access schemas, high-efficiency Axios token refreshes, and headless end-to-end integration flows.
