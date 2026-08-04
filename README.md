@@ -16,14 +16,14 @@ A premium, production-ready project management and real-time collaboration engin
 
 Below is a complete visual walkthrough showing project creation, real-time member assignment, task state updates, chat collaboration, and secure project teardown:
 
-### 1. E-Commerce Order Flow Walkthrough
-- **Projects Workspace:**
-  ![Projects Dashboard](./docs_media/projects_dashboard.jpg)
-- **Task Kanban Board & Discussion Panel:**
-  ![Task Kanban Board & Discussion](./docs_media/task_board_discussion.jpg)
+### 1. Visual Showcase
+<div style="display: flex; gap: 10px; align-items: center;">
+  <img src="./docs_media/projects_dashboard.jpg" alt="Projects Dashboard" width="49%" />
+  <img src="./docs_media/task_board_discussion.jpg" alt="Task Kanban Board & Discussion" width="49%" />
+</div>
 
-### 2. Video Recording
-- **Collaboration Flow Walkthrough Video:** [Download & View MP4 Walkthrough](./docs_media/Recording%202026-08-04%20063833.mp4)
+### 2. E-Commerce Order Flow Walkthrough
+![E2E Collaboration Flow Walkthrough](./docs_media/e2e_collaboration_walkthrough.webp)
 
 ---
 
