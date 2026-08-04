@@ -23,7 +23,7 @@ Below is a complete visual walkthrough showing project creation, real-time membe
 </div>
 
 ### 2. E-Commerce Order Flow Walkthrough
-<video src="./docs_media/Recording 2026-08-04 063833.mp4" width="100%" controls autoplay loop muted></video>
+![E2E Collaboration Flow Walkthrough](./docs_media/e2e_collaboration_walkthrough.webp)
 
 ---
 
