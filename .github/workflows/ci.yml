@@ -34,8 +34,9 @@ jobs:
         env:
           NODE_ENV: test
           MONGO_URI: ${{ secrets.MONGO_URI }}
-          JWT_SECRET: ${{ secrets.JWT_SECRET }}
-          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET || 'test_jwt_secret_key_32_chars_long' }}
+          JWT_REFRESH_SECRET: ${{ secrets.JWT_REFRESH_SECRET || 'test_jwt_refresh_secret_key_32_chars' }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET || 'test_session_secret_key_32_chars_long' }}
           PORT: 5000
         run: npm test
 
