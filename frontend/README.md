@@ -1,16 +1,27 @@
-# React + Vite
+# Frontend Application Engine
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The frontend is an interactive Single Page Application (SPA) built using React, Vite, Tailwind CSS, and custom styling.
 
-Currently, two official plugins are available:
+*For high-level project details and architecture overview, refer to the [**Root System README**](../README.md).*
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 🎨 User Interface & Components
+* **Styling Framework:** Tailwind CSS for layout utility classes, combined with vanilla CSS branding.
+* **Component Structures:** Divided into modular features (`auth`, `projects`, `tasks`).
+* **Optimistic UI Updates:** State updates are performed optimistically on task state transitions (e.g. changing status), providing instant feedback and falling back if API calls fail.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## 🔐 Session Management & Interceptors
+The application manages JWT tokens dynamically to prevent token leakage:
+* **Token Storage:** Access tokens are stored solely in memory (`_accessToken` inside `services/api.js`).
+* **Axios interceptors:**
+  1. **Request Interceptor:** Automatically adds the active token to the `Authorization: Bearer <token>` header of every API call.
+  2. **Response Interceptor:** Intercepts `401 TOKEN_EXPIRED` errors, sends an API call to `/auth/refresh` using the HTTP-only session cookie, sets the new token in memory, and retries the original request.
+  3. **Failed Refresh:** If the session cookie is expired, it broadcasts an `auth-expired` event to log the user out and clean the state.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+---
+
+## 🧪 Frontend Test Manual
+Refer to the [**Frontend Testing Guide**](./TESTING_README.md) for executing Vitest component tests and Cypress E2E visual tests.

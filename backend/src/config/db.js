@@ -13,10 +13,12 @@ const connectDB = async (retryCount = 0) => {
     logger.info(`MongoDB Connected: ${conn.connection.host}`);
 
     // Handle disconnection after initial connection
-    mongoose.connection.on('disconnected', () => {
-      logger.warn('MongoDB disconnected. Attempting to reconnect...');
-      setTimeout(() => connectDB(), RETRY_DELAY_MS);
-    });
+    if (process.env.NODE_ENV !== 'test') {
+      mongoose.connection.on('disconnected', () => {
+        logger.warn('MongoDB disconnected. Attempting to reconnect...');
+        setTimeout(() => connectDB(), RETRY_DELAY_MS);
+      });
+    }
 
     mongoose.connection.on('error', (err) => {
       logger.error(`MongoDB connection error: ${err.message}`);

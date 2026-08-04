@@ -10,6 +10,7 @@ import { Server } from 'socket.io';
 import connectDB from './src/config/db.js';
 import { encryptSessionData, decryptSessionData } from './src/utils/sessionCrypto.js';
 import { globalLimiter } from './src/middlewares/rateLimiter.js';
+import logger from './src/utils/logger.js';
 
 import authRoutes from './src/routes/authRoutes.js';
 import projectRoutes from './src/routes/projectRoutes.js';
@@ -17,6 +18,15 @@ import taskRoutes from './src/routes/taskRoutes.js';
 import commentRoutes from './src/routes/commentRoutes.js';
 import notificationRoutes from './src/routes/notificationRoutes.js';
 import { errorHandler } from './src/middlewares/errorMiddleware.js';
+
+// Handle uncaught exceptions and unhandled rejections globally to prevent server crashes
+process.on('uncaughtException', (error) => {
+  logger.error(`Uncaught Exception: ${error.message}\nStack: ${error.stack}`);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  logger.error(`Unhandled Rejection at: ${promise}, reason: ${reason}`);
+});
 
 // Load environment variables
 dotenv.config();
@@ -60,28 +70,35 @@ app.use(cors({
 app.use(cookieParser());
 
 // Session Configuration using MongoStore with encryption
+const sessionStore = MongoStore.create({
+  mongoUrl: process.env.MONGO_URI,
+  collectionName: 'sessions',
+  serialize: (sessionData) => {
+    const dataStr = JSON.stringify(sessionData);
+    const encrypted = encryptSessionData(dataStr, process.env.SESSION_SECRET || 'fallback-secret-key-1234567890123456');
+    return { data: encrypted };
+  },
+  unserialize: (storedData) => {
+    if (storedData && storedData.data) {
+      const decrypted = decryptSessionData(storedData.data, process.env.SESSION_SECRET || 'fallback-secret-key-1234567890123456');
+      return JSON.parse(decrypted);
+    }
+    return storedData;
+  }
+});
+
+// Handle session store connection errors to prevent server crash
+sessionStore.on('error', (err) => {
+  logger.error(`Session store connection error: ${err.message}`);
+});
+
 app.use(
   session({
     genid: (req) => crypto.randomUUID(),
     secret: process.env.SESSION_SECRET || 'fallback-secret-key-1234567890123456',
     resave: false,
     saveUninitialized: false,
-    store: MongoStore.create({
-      mongoUrl: process.env.MONGO_URI,
-      collectionName: 'sessions',
-      serialize: (sessionData) => {
-        const dataStr = JSON.stringify(sessionData);
-        const encrypted = encryptSessionData(dataStr, process.env.SESSION_SECRET || 'fallback-secret-key-1234567890123456');
-        return { data: encrypted };
-      },
-      unserialize: (storedData) => {
-        if (storedData && storedData.data) {
-          const decrypted = decryptSessionData(storedData.data, process.env.SESSION_SECRET || 'fallback-secret-key-1234567890123456');
-          return JSON.parse(decrypted);
-        }
-        return storedData;
-      }
-    }),
+    store: sessionStore,
     cookie: {
       maxAge: 12 * 60 * 60 * 1000, // 12 hours
       httpOnly: true,
@@ -117,7 +134,11 @@ app.get('/health', (req, res) => {
 // Centralized error handling middleware
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-httpServer.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  const PORT = process.env.PORT || 5000;
+  httpServer.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+export default app;

@@ -3,6 +3,8 @@ import User from '../../models/User.js';
 import Session from '../../models/Session.js';
 import { generateAccessToken, generateRefreshToken } from '../../utils/jwt.js';
 import { AuthenticationError } from '../../utils/customErrors.js';
+import logger from '../../utils/logger.js';
+
 
 /**
  * Logins a user by validating credentials, saving a session, and returning tokens.
