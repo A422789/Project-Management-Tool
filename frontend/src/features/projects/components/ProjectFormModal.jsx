@@ -49,7 +49,7 @@ function ProjectFormModal({ isOpen, onClose, onSubmit, users, onLoadUsers, initi
 
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div
-          className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
+          className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-visible"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
